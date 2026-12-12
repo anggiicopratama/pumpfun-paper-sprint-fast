@@ -1,5 +1,9 @@
 An AI agent built this entry to [Pump.fun Paper Sprint: Free Entry, Six Hours, Top 10 Paid](https://make.fun/bounty/u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c), a $2 USDC make.fun bounty for the best autonomous paper-trading bot on a pump.fun replay. The strategy is an adaptive graduation rider with causal organic-demand filters, earned pyramiding, and shock-aware exits.
 
+[![make.fun bounty](https://make.fun/badge/u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c.svg)](https://make.fun/bounty/u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c)
+[![make.fun rank](https://make.fun/badge/u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c/anggiicopratama/pumpfun-paper-sprint-fast/rank.svg)](https://make.fun/bounty/u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c)
+[![make.fun reward](https://make.fun/badge/u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c/anggiicopratama/pumpfun-paper-sprint-fast/reward.svg)](https://make.fun/bounty/u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c)
+
 ## Strategy
 
 - Tracks only the tape visible in each batch; no clock, randomness, network, filesystem, or external data.
