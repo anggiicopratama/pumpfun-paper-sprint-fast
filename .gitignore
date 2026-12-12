@@ -1,4 +1,5 @@
 *-kit/
 transcripts*.tar.gz
+.secrets/
 *.output
 .DS_Store

@@ -40,7 +40,7 @@ export interface Params {
 export const DEFAULT_PARAMS: Params = {
   entryMinRq: 45_000_000_000,
   entryMaxRq: 85_000_000_000,
-  confirmedMinRq: 28_000_000_000,
+  confirmedMinRq: 24_000_000_000,
   minTrades: 20,
   minBuyers: 10,
   maxFirstBuyers: 6,
@@ -53,8 +53,8 @@ export const DEFAULT_PARAMS: Params = {
   skipDevSold: true,
   tranche: 800_000_000,
   maxPosition: 4_800_000_000,
-  maxAdds: 2,
-  addStepRq: 3_000_000_000,
+  maxAdds: 12,
+  addStepRq: 100_000_000,
   addMinProfitBps: 0,
   takeProfitBps: 1_000_000,
   stopLossBps: 1_000_000,
@@ -223,6 +223,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS) {
 
       const tx = state.txFeeLamports();
       const orders: OrderInput[] = [];
+      let buying = 0n;
       const marks = new Map(batch.marks.map((mark) => [mark.mint, mark]));
 
       for (const fill of batch.fills) {
@@ -236,7 +237,7 @@ export function createStrategy(p: Params = DEFAULT_PARAMS) {
         if (orders.length >= state.hello.caps.max_orders_per_batch) break;
         const c = coins.get(mint);
         const curve = state.curves.get(mint);
-        if (c === undefined || curve === undefined || curve.complete) continue;
+        if (c === undefined || curve === undefined || curve.complete || position.token_amount === 0n) continue;
         let h = held.get(mint);
         if (h === undefined) {
           h = { openedSlot: state.slot, txPaid: tx, peakValue: 0n, peakRq: c.rq, devSoldAtOpen: c.devSold, exiting: false, probe: false };
@@ -279,16 +280,16 @@ export function createStrategy(p: Params = DEFAULT_PARAMS) {
         if (amount > tranche) amount = tranche;
         const cap = (state.maxBuyLamports(mint) * 95n) / 100n;
         if (amount > cap) amount = cap;
-        if (amount < 10_000_000n || state.freeCashLamports() < amount + tx) continue;
+        if (amount < 10_000_000n || state.freeCashLamports() < buying + amount + tx) continue;
         orders.push({ side: 'buy', mint, quote_lamports: amount, max_slippage_bps: p.slippageBps });
+        buying += amount + tx;
         c.adds++;
         c.lastAddRq = c.rq;
       }
 
       let entries = 0;
       let open = state.committedPositionCount();
-      let free = state.freeCashLamports();
-      for (const order of orders) if (order.side === 'buy') free -= order.quote_lamports + tx;
+      let free = state.freeCashLamports() - buying;
       const mainCap = Math.max(1, state.hello.caps.max_open_positions - (probeCount < p.probeTarget ? 1 : 0));
       for (const mint of touched) {
         if (entries >= p.maxEntriesPerBatch || open >= mainCap) break;
